@@ -5,15 +5,14 @@
     <title>Shooting Gallery</title>
     <meta name="description" content="CTE Shooting Gallery">
     <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
-    <script src="https://unpkg.com/aframe-environment-component@1.1.0/dist/aframe-environment-component.min.js"></script>
-    <!-- <script src="https://unpkg.com/aframe-aabb-collider-component@1.1.0/dist/aframe-aabb-collider-component.min.js"></script> -->
+    <script src="https://unpkg.com/aframe-environment-component@1.3.1/dist/aframe-environment-component.min.js"></script>
+    <script src="https://unpkg.com/aframe-aabb-collider-component@1.1.0/dist/aframe-aabb-collider-component.min.js"></script>
     <script src="constant.js"></script>
     <script src="boxSpin.js"></script>
     <script src="lookingAtBox.js"></script>
     <script src="clickOnBox.js"></script>
     <script src="fire.js"></script>
     <script src="collide.js"></script>
-    <script src="boxClicked.js"></script>
   </head>
   <body>
 
@@ -56,7 +55,7 @@
                 fire
                 aabb-collider="objects: .detect-collide"
                 collide
-                geometry="primitive:sphere; radius: 0.5"
+                geometry="primitive:sphere; radius: 0.25"
                 material="color: white"
                 visible="false"
                 position="0 0 -1">
