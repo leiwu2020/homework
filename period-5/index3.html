@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+  <head> 
+    <meta charset="utf-8">
+    <title>Shooting Gallery</title>
+    <meta name="description" content="CTE Shooting Gallery">
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+    <script src="https://unpkg.com/aframe-environment-component@1.1.0/dist/aframe-environment-component.min.js"></script>
+    <!-- <script src="https://unpkg.com/aframe-aabb-collider-component@1.1.0/dist/aframe-aabb-collider-component.min.js"></script> -->
+    <script src="constant.js"></script>
+    <script src="boxSpin.js"></script>
+    <script src="lookingAtBox.js"></script>
+    <script src="clickOnBox.js"></script>
+    <script src="fire.js"></script>
+    <script src="collide.js"></script>
+    <script src="boxClicked.js"></script>
+  </head>
+  <body>
+
+    <!-- Main scene definition -->
+    <a-scene id="scene">
+      <a-assets>
+        <img id="brickTexture" src="brickPattern.jpg">
+      </a-assets>
+      <!-- Camera with cursor for mouse interaction -->
+      <a-camera id="camera" look-controls position="0 1.6 0">
+        <a-entity cursor="fuse: true; fuseTimeout: 500"
+                  raycaster="objects: .clickable"
+                  click-on-box
+                  position="0 0 -4"
+                  geometry="primitive: ring; radiusInner: 0.02; radiusOuter: 0.03"
+                  material="color: red; shader: flat">
+        </a-entity>
+      </a-camera>
+      
+      <!-- The box that will change color -->
+      <a-entity box-spin looking-at-box
+                id="box"
+                class="clickable detect-collide"
+                geometry="primitive:box"
+                position="0 3 -5"
+                rotation="0 0 0"
+                material="src: #brickTexture; color: blue">
+      </a-entity>
+      
+      <!-- Ambient light -->
+      <a-entity light="type:ambient; color: white;"
+                position="0 0 0">
+      </a-entity>
+      
+      <!-- Environment -->
+      <a-entity environment="preset:starry"></a-entity>
+      
+      <!-- Torpedo -->
+      <a-entity id="torpedo"
+                fire
+                aabb-collider="objects: .detect-collide"
+                collide
+                geometry="primitive:sphere; radius: 0.5"
+                material="color: white"
+                visible="false"
+                position="0 0 -1">
+      </a-entity>
+      
+    </a-scene>
+    
+  </body>
+</html>
+

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Hello, WebVR! - A-Frame Now is the time</title>
+    <meta name="description" content="Hello, WebVR! - A-Frame">
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+  </head>
+  <body>
+    <a-scene>
+      <a-entity camera 
+                look-controls
+                id="camera"
+                position="0 1.5 0"
+                rotation="0 0 0">
+        
+        <a-entity raycaster 
+                  objects: .clickable>
+        </a-entity>
+        
+      </a-entity>
+      
+      <a-box id="box"
+             position="1 0.5 -3"
+             rotation="0 45 0"
+             color="#4CC3D9"
+             class="clickable"></a-box>
+
+      <a-sphere position="0 1.25 -5"
+                radius="1.25"
+                color="#EF2D5E"></a-sphere>
+
+      <a-cylinder position="1 0.75 -3"
+                  radius="0.5"
+                  height="1.5"
+                  color="#FFC65D"></a-cylinder>
+
+      <a-plane position="0 0 -4"
+               rotation="-90 0 0"
+               width="4"
+               height="4"
+               color="#7BC8A4"></a-plane>
+      <a-sky color="#ECECEC"></a-sky>
+    </a-scene>
+    
+    <script>
+      // Wait for scene to load
+      const scene = document.querySelector('a-scene');
+      scene.addEventListener('loaded', function() {
+        const box = document.querySelector('#box');
+        const raycaster = document.querySelector('[raycaster]');
+        
+        // Store original box color
+        const originalColor = box.getAttribute('color');
+        
+        // On the box entity: Add listeners for custom looking-at-box and looking-at-box-cleared events
+        box.addEventListener('looking-at-box', function() {
+          // Change the box color when looking at it
+          box.setAttribute('color', '#FF0000'); // Red color when looking at it
+        });
+        
+        box.addEventListener('looking-at-box-cleared', function() {
+          // Change the box color back to original
+          box.setAttribute('color', originalColor);
+        });
+        
+        // On the raycaster: Add listeners for raycaster-intersecting and raycaster-intersecting-cleared events
+        raycaster.addEventListener('raycaster-intersection', function(event) {
+          // When the raycaster-intersecting event is heard
+          // Check if the raycaster is intersecting the box entity
+          const intersectedEls = event.detail.els || [];
+          let isIntersectingBox = false;
+          
+          for (let i = 0; i < intersectedEls.length; i++) {
+            if (intersectedEls[i] === box) {
+              isIntersectingBox = true;
+              break;
+            }
+          }
+          
+          if (isIntersectingBox) {
+            // Emit a looking-at-box event on the box entity
+            box.emit('looking-at-box');
+          }
+        });
+        
+        raycaster.addEventListener('raycaster-intersection-cleared', function(event) {
+          // When the raycaster-intersecting-cleared event is heard
+          const clearedEls = event.detail.els || [];
+          
+          // Check if the box was in the cleared intersections
+          for (let i = 0; i < clearedEls.length; i++) {
+            if (clearedEls[i] === box) {
+              // Emit the looking-at-box-cleared event on the box entity
+              box.emit('looking-at-box-cleared');
+              break;
+            }
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
+
