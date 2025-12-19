@@ -20,10 +20,11 @@
     <a-scene id="scene">
       <a-assets>
         <img id="brickTexture" src="brickPattern.jpg">
+        <audio id="music" src="music.wav" preload="auto"></audio>
       </a-assets>
       <!-- Camera with cursor for mouse interaction -->
       <a-camera id="camera" look-controls position="0 1.6 0">
-        <a-entity cursor="fuse: true; fuseTimeout: 500"
+        <a-entity cursor="fuse: false"
                   raycaster="objects: .clickable"
                   click-on-box
                   position="0 0 -4"
@@ -50,6 +51,9 @@
       <!-- Environment -->
       <a-entity environment="preset:starry"></a-entity>
       
+      <!-- Background Music -->
+      <a-entity id="backgroundMusic" sound="src: #music; loop: true; autoplay: false"></a-entity>
+      
       <!-- Torpedo -->
       <a-entity id="torpedo"
                 fire
@@ -62,6 +66,72 @@
       </a-entity>
       
     </a-scene>
+    
+    <script>
+      // Start music after user interaction (required by browser autoplay policy)
+      let musicStarted = false;
+      function startMusic() {
+        if (!musicStarted) {
+          let music = document.getElementById('backgroundMusic');
+          if (music) {
+            // Wait for sound component to be ready
+            setTimeout(function() {
+              if (music.components && music.components.sound) {
+                let soundComponent = music.components.sound;
+                
+                // Resume AudioContext if suspended (required for autoplay policy)
+                let scene = document.querySelector('a-scene');
+                function playMusic() {
+                  // Try calling playSoundBound directly
+                  if (soundComponent.playSoundBound) {
+                    soundComponent.playSoundBound();
+                  } else if (soundComponent.playSound) {
+                    soundComponent.playSound();
+                  } else {
+                    // Fallback: enable autoplay
+                    music.setAttribute('sound', 'autoplay', true);
+                  }
+                  musicStarted = true;
+                }
+                
+                if (scene && scene.audioContext) {
+                  if (scene.audioContext.state === 'suspended') {
+                    scene.audioContext.resume().then(function() {
+                      playMusic();
+                    }).catch(function(err) {
+                      playMusic(); // Try anyway
+                    });
+                  } else {
+                    playMusic();
+                  }
+                } else {
+                  playMusic();
+                }
+              } else {
+                // Retry after a short delay
+                setTimeout(startMusic, 200);
+              }
+            }, 100);
+          }
+        }
+      }
+      
+      // Wait for scene to load, then listen for user interactions
+      let scene = document.querySelector('a-scene');
+      function setupMusicListeners() {
+        // Listen for various user interactions
+        document.addEventListener('click', startMusic, {once: true});
+        document.addEventListener('mousedown', startMusic, {once: true});
+        document.addEventListener('touchstart', startMusic, {once: true});
+        document.addEventListener('mousemove', startMusic, {once: true});
+      }
+      
+      if (scene.hasLoaded) {
+        setupMusicListeners();
+      } else {
+        scene.addEventListener('loaded', setupMusicListeners);
+      }
+    </script>
     
   </body>
 </html>
